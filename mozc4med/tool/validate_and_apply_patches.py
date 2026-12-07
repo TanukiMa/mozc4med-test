@@ -17,7 +17,7 @@ def parse_patch_header(patch_path: str) -> Tuple[str, str, str]:
     with open(patch_path, encoding="utf-8", newline="") as patch_file:
         for raw_line in patch_file:
             line = raw_line.rstrip("\n")
-            if line.startswith("--- "):
+            if line.startswith("--- ") or line.startswith("diff --git "):
                 break
             if line.startswith("Depends-On:"):
                 depends_on = line.split(":", 1)[1].strip()
@@ -113,16 +113,17 @@ def main() -> int:
                         return 1
                 owners_by_file[touched_file] = patch_name
 
-        print(f"Running ordered git apply --check in {patch_dir}")
-        applied_for_check: List[str] = []
-        try:
+    applied_for_check: List[str] = []
+    try:
+        for patch_dir, patches in patch_series:
+            print(f"Running ordered git apply --check in {patch_dir}")
             for patch_path in patches:
                 run_git_apply_check(patch_path)
                 run_git_apply(patch_path)
                 applied_for_check.append(patch_path)
-        finally:
-            for patch_path in reversed(applied_for_check):
-                run_git_apply_reverse(patch_path)
+    finally:
+        for patch_path in reversed(applied_for_check):
+            run_git_apply_reverse(patch_path)
 
     for patch_dir, patches in patch_series:
         print(f"Applying ordered patch series in {patch_dir}")

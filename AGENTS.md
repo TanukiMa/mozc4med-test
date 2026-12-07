@@ -83,6 +83,7 @@ To prevent patch-to-patch conflicts, all patch authors MUST follow these rules:
 - CI MUST execute `git apply --check` **one patch at a time in index order**, not only as a wildcard batch.
 - CI MUST fail immediately on the first failed patch and print the patch filename.
 - CI SHOULD validate `Touch-Files` overlap within each category and fail when duplicate ownership is detected, except explicitly declared dependency chains.
+- When applying multiple categories (e.g., `common/` and `windows/`), the check phase MUST validate them cumulatively across all specified categories (keeping earlier categories applied during the check of later categories before reverting all) so cross-category conflicts are caught before the final apply step.
 - Apply step MUST run only after all ordered `--check` validations pass.
 
 ### 3.7 Track C: Build-Time Data Merge (Non-Patch)
